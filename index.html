@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="vi" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hệ Thống Đăng Nhập Cao Cấp - Giao Diện Sáng</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Font Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: {
+                            50: '#f5f3ff',
+                            100: '#ede9fe',
+                            200: '#ddd6fe',
+                            300: '#c4b5fd',
+                            400: '#a78bfa',
+                            500: '#8b5cf6',
+                            600: '#7c3aed',
+                            700: '#6d28d9',
+                            800: '#5b21b6',
+                            900: '#4c1d95',
+                            950: '#2e1065',
+                        }
+                    },
+                    animation: {
+                        'blob': 'blob 7s infinite',
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        blob: {
+                            '0%': { transform: 'translate(0px, 0px) scale(1)' },
+                            '33%': { transform: 'translate(30px, -50px) scale(1.1)' },
+                            '66%': { transform: 'translate(-20px, 20px) scale(0.9)' },
+                            '100%': { transform: 'translate(0px, 0px) scale(1)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            transition: background-color 0.5s ease, color 0.3s;
+        }
+        .glass {
+            background: rgba(255, 255, 255, 0.45);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+        }
+        .input-focus-effect:focus-within {
+            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.3);
+        }
+        /* Scrollbar customizing */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-tr from-indigo-50 via-violet-50/50 to-pink-50/30 text-slate-900 min-h-screen flex items-center justify-center p-0 overflow-x-hidden relative">
+
+    <!-- Floating Background Shapes -->
+    <div class="absolute inset-0 overflow-hidden pointer-events-none z-0">
+        <div id="blob1" class="absolute top-1/4 left-1/4 w-72 h-72 bg-purple-200 rounded-full mix-blend-multiply filter blur-3xl opacity-50 animate-blob"></div>
+        <div id="blob2" class="absolute top-1/3 right-1/4 w-80 h-80 bg-blue-200 rounded-full mix-blend-multiply filter blur-3xl opacity-40 animate-blob [animation-delay:2s]"></div>
+        <div id="blob3" class="absolute bottom-1/4 left-1/3 w-96 h-96 bg-pink-200 rounded-full mix-blend-multiply filter blur-3xl opacity-40 animate-blob [animation-delay:4s]"></div>
+    </div>
+
+    <!-- Theme Color Palette Switcher (No dark mode button) -->
+    <div class="absolute top-6 right-6 z-50 flex items-center gap-3">
+        <button id="themeToggle" class="p-2.5 rounded-xl bg-white/90 hover:bg-slate-50 shadow-lg border border-slate-200/80 text-slate-700 hover:scale-105 transition-all duration-300 flex items-center gap-2">
+            <i data-lucide="palette" class="w-5 h-5 text-primary-600"></i>
+            <span class="text-xs font-semibold hidden sm:inline text-slate-600">Thay đổi tông màu nền</span>
+        </button>
+    </div>
+
+    <!-- Custom Toast Notification System -->
+    <div id="toastContainer" class="fixed top-6 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-3 w-full max-w-sm px-4"></div>
+
+    <!-- Main Container -->
+    <div class="w-full min-h-screen md:min-h-0 md:h-[650px] lg:h-[750px] max-w-6xl md:rounded-3xl shadow-2xl overflow-hidden flex flex-col md:flex-row bg-white/85 backdrop-blur-md border border-slate-200/60 z-10 transition-all duration-500">
+        
+        <!-- Left Side: Interactive Illustration & Brand Zone (Energetic Bright Gradient) -->
+        <div id="brandZone" class="hidden md:flex md:w-1/2 bg-gradient-to-tr from-indigo-600 via-purple-600 to-pink-500 p-12 flex-col justify-between text-white relative overflow-hidden transition-all duration-500">
+            <!-- Grid decorative background -->
+            <div class="absolute inset-0 bg-[linear-gradient(to_right,#ffffff08_1px,transparent_1px),linear-gradient(to_bottom,#ffffff08_1px,transparent_1px)] bg-[size:24px_24px]"></div>
+            
+            <!-- Logo Section -->
+            <div class="flex items-center gap-3 z-10">
+                <div class="w-10 h-10 rounded-xl bg-white/10 backdrop-blur-md flex items-center justify-center border border-white/20">
+                    <i data-lucide="boxes" class="w-6 h-6 text-primary-200"></i>
+                </div>
+                <div>
+                    <span class="font-extrabold text-xl tracking-wider bg-gradient-to-r from-white via-primary-50 to-primary-200 bg-clip-text text-transparent">NEXUS</span>
+                    <span class="text-xs block text-primary-200 -mt-1">Creative Portal</span>
+                </div>
+            </div>
+
+            <!-- Vector / Dynamic Display -->
+            <div class="my-auto py-12 flex flex-col items-center justify-center z-10">
+                <div class="w-64 h-64 mb-8 relative flex items-center justify-center">
+                    <div class="absolute inset-0 rounded-full border border-dashed border-white/30 animate-[spin_20s_linear_infinite]"></div>
+                    <div class="absolute w-48 h-48 rounded-full border border-white/20 animate-[spin_10s_linear_infinite_reverse]"></div>
+                    <div class="absolute w-32 h-32 rounded-2xl bg-white/10 backdrop-blur-md border border-white/30 flex items-center justify-center shadow-lg rotate-12 hover:rotate-45 transition-transform duration-500">
+                        <i data-lucide="shield-check" class="w-16 h-16 text-white animate-pulse-slow"></i>
+                    </div>
+                    <!-- Small floating elements -->
+                    <div class="absolute top-4 left-4 w-6 h-6 rounded-full bg-white/25 backdrop-blur-md animate-bounce"></div>
+                    <div class="absolute bottom-6 right-8 w-8 h-8 rounded-full bg-white/20 backdrop-blur-md animate-pulse"></div>
+                </div>
+
+                <!-- Quote slider -->
+                <div id="quoteContainer" class="text-center max-w-md transition-all duration-500 transform opacity-100">
+                    <h3 id="quoteTitle" class="text-2xl font-bold mb-2">Trải nghiệm không giới hạn</h3>
+                    <p id="quoteDesc" class="text-sm text-primary-50/90 leading-relaxed">Hệ thống phân quyền thông minh và bảo mật cấp cao giúp tối ưu hóa luồng làm việc của bạn.</p>
+                </div>
+
+                <!-- Page Dots for Quote -->
+                <div class="flex gap-1.5 mt-6">
+                    <span class="quote-dot w-6 h-1.5 rounded-full bg-white transition-all duration-300 cursor-pointer" onclick="switchQuote(0)"></span>
+                    <span class="quote-dot w-2 h-1.5 rounded-full bg-white/40 transition-all duration-300 cursor-pointer" onclick="switchQuote(1)"></span>
+                    <span class="quote-dot w-2 h-1.5 rounded-full bg-white/40 transition-all duration-300 cursor-pointer" onclick="switchQuote(2)"></span>
+                </div>
+            </div>
+
+            <!-- Footer Meta -->
+            <div class="flex items-center justify-between text-xs text-primary-100/80 z-10 border-t border-white/15 pt-4">
+                <span>&copy; 2026 Nexus Corp.</span>
+                <div class="flex gap-4">
+                    <a href="#" class="hover:text-white transition-colors">Điều khoản</a>
+                    <a href="#" class="hover:text-white transition-colors font-medium">Bảo mật</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Side: Forms Container (Ultra-Clean Light) -->
+        <div class="w-full md:w-1/2 p-6 sm:p-12 md:p-10 lg:p-16 flex flex-col justify-center relative overflow-y-auto min-h-screen md:min-h-0 bg-white">
+            
+            <!-- Mobile Header Logo -->
+            <div class="flex md:hidden items-center justify-between mb-8">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-lg bg-primary-600 flex items-center justify-center">
+                        <i data-lucide="boxes" class="w-5 h-5 text-white"></i>
+                    </div>
+                    <span class="font-bold text-lg tracking-wider text-slate-900">NEXUS</span>
+                </div>
+                <span class="text-xs px-2.5 py-1 rounded-full bg-primary-100 text-primary-700 font-semibold">Phiên bản 4.0</span>
+            </div>
+
+            <!-- FORM 1: LOGIN VIEW -->
+            <div id="loginView" class="space-y-6 transition-all duration-300 block transform translate-x-0">
+                <div class="space-y-2">
+                    <h2 class="text-3xl font-extrabold tracking-tight text-slate-900">Chào mừng trở lại!</h2>
+                    <p class="text-slate-500 text-sm">Điền thông tin tài khoản của bạn để tiếp tục phiên làm việc.</p>
+                </div>
+
+                <form id="loginForm" class="space-y-4" onsubmit="handleLogin(event)">
+                    <!-- Email field -->
+                    <div class="space-y-1.5">
+                        <label class="text-xs font-semibold uppercase tracking-wider text-slate-500">Địa chỉ Email</label>
+                        <div class="relative flex items-center bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-3 transition-all input-focus-effect">
+                            <i data-lucide="mail" class="w-5 h-5 text-slate-400 mr-2.5"></i>
+                            <input type="email" id="loginEmail" required placeholder="name@example.com" class="bg-transparent border-none outline-none w-full text-sm placeholder:text-slate-400 focus:ring-0 text-slate-900" />
+                        </div>
+                    </div>
+
+                    <!-- Password field -->
+                    <div class="space-y-1.5">
+                        <div class="flex justify-between items-center">
+                            <label class="text-xs font-semibold uppercase tracking-wider text-slate-500">Mật khẩu</label>
+                            <button type="button" onclick="switchView('forgotView')" class="text-xs font-semibold text-primary-600 hover:underline">Quên mật khẩu?</button>
+                        </div>
+                        <div class="relative flex items-center bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-3 transition-all input-focus-effect">
+                            <i data-lucide="lock" class="w-5 h-5 text-slate-400 mr-2.5"></i>
+                            <input type="password" id="loginPassword" required placeholder="••••••••" class="bg-transparent border-none outline-none w-full text-sm placeholder:text-slate-400 focus:ring-0 text-slate-900" />
+                            <button type="button" onclick="togglePassword('loginPassword', this)" class="text-slate-400 hover:text-slate-600">
+                                <i data-lucide="eye" class="w-5 h-5"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Remember Me checkbox -->
+                    <div class="flex items-center justify-between">
+                        <label class="flex items-center gap-2 cursor-pointer group">
+                            <input type="checkbox" class="rounded border-slate-300 text-primary-600 focus:ring-primary-500 h-4 w-4 bg-slate-50" />
+                            <span class="text-xs text-slate-600 group-hover:text-slate-900 transition-colors">Duy trì đăng nhập</span>
+                        </label>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button type="submit" class="w-full py-3.5 px-4 bg-primary-600 hover:bg-primary-700 active:scale-[0.98] text-white font-semibold rounded-xl transition-all shadow-lg shadow-primary-600/20 flex items-center justify-center gap-2 hover:shadow-xl hover:shadow-primary-600/30">
+                        <span>Đăng Nhập</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </form>
+
+                <!-- Divider -->
+                <div class="relative flex py-2 items-center">
+                    <div class="flex-grow border-t border-slate-200"></div>
+                    <span class="flex-shrink mx-4 text-xs text-slate-400 uppercase tracking-widest font-semibold">Hoặc Đăng Nhập Với</span>
+                    <div class="flex-grow border-t border-slate-200"></div>
+                </div>
+
+                <!-- Social Logins -->
+                <div class="grid grid-cols-2 gap-3">
+                    <button onclick="handleSocial('Google')" class="flex items-center justify-center gap-2.5 py-2.5 border border-slate-200 rounded-xl hover:bg-slate-50 text-sm font-medium transition-all duration-200">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24">
+                            <path fill="#EA4335" d="M12.24 10.285V14.4h6.887c-.275 1.565-1.88 4.604-6.887 4.604-4.33 0-7.859-3.578-7.859-8s3.53-8 7.859-8c2.46 0 4.105 1.025 5.047 1.926l3.227-3.11C18.281 1.09 15.55.5 12.24.5 5.866.5.642 5.65.642 12s5.224 11.5 11.598 11.5c6.658 0 11.085-4.62 11.085-11.1 0-.747-.08-1.32-.176-1.615H12.24z"/>
+                        </svg>
+                        <span>Google</span>
+                    </button>
+                    <button onclick="handleSocial('GitHub')" class="flex items-center justify-center gap-2.5 py-2.5 border border-slate-200 rounded-xl hover:bg-slate-50 text-sm font-medium transition-all duration-200">
+                        <svg class="w-5 h-5 fill-current text-slate-900" viewBox="0 0 24 24">
+                            <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/>
+                    </svg>
+                    <span>GitHub</span>
+                </button>
+            </div>
+
+            <!-- Footer Register trigger -->
+            <p class="text-center text-sm text-slate-500">
+                Chưa có tài khoản? 
+                <button onclick="switchView('registerView')" class="font-bold text-primary-600 hover:underline">Đăng ký ngay</button>
+            </p>
+        </div>
+
+        <!-- FORM 2: REGISTER VIEW -->
+        <div id="registerView" class="space-y-6 hidden transition-all duration-300 transform translate-x-12 opacity-0">
+            <div class="space-y-2">
+                <h2 class="text-3xl font-extrabold tracking-tight text-slate-900">Tạo tài khoản mới</h2>
+                <p class="text-slate-500 text-sm">Chỉ mất chưa đầy 1 phút để trở thành một phần của chúng tôi.</p>
+            </div>
+
+            <form id="registerForm" class="space-y-4" onsubmit="handleRegister(event)">
+                <!-- Fullname -->
+                <div class="space-y-1.5">
+                    <label class="text-xs font-semibold uppercase tracking-wider text-slate-500">Họ và Tên</label>
+                    <div class="relative flex items-center bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-3 transition-all input-focus-effect">
+                        <i data-lucide="user" class="w-5 h-5 text-slate-400 mr-2.5"></i>
+                        <input type="text" id="regName" required placeholder="Nguyễn Văn A" class="bg-transparent border-none outline-none w-full text-sm placeholder:text-slate-400 focus:ring-0 text-slate-900" />
+                    </div>
+                </div>
+
+                <!-- Email -->
+                <div class="space-y-1.5">
+                    <label class="text-xs font-semibold uppercase tracking-wider text-slate-500">Địa chỉ Email</label>
+                    <div class="relative flex items-center bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-3 transition-all input-focus-effect">
+                        <i data-lucide="mail" class="w-5 h-5 text-slate-400 mr-2.5"></i>
+                        <input type="email" id="regEmail" required placeholder="a@nexus.com" class="bg-transparent border-none outline-none w-full text-sm placeholder:text-slate-400 focus:ring-0 text-slate-900" />
+                    </div>
+                </div>
+
+                <!-- Password field -->
+                <div class="space-y-1.5">
+                    <label class="text-xs font-semibold uppercase tracking-wider text-slate-500">Mật khẩu</label>
+                    <div class="relative flex items-center bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-3 transition-all input-focus-effect">
+                        <i data-lucide="lock" class="w-5 h-5 text-slate-400 mr-2.5"></i>
+                        <input type="password" id="regPassword" required placeholder="Tối thiểu 8 ký tự" class="bg-transparent border-none outline-none w-full text-sm placeholder:text-slate-400 focus:ring-0 text-slate-900" />
+                        <button type="button" onclick="togglePassword('regPassword', this)" class="text-slate-400 hover:text-slate-600">
+                            <i data-lucide="eye" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Terms agreement -->
+                <label class="flex items-start gap-2.5 cursor-pointer group py-1">
+                    <input type="checkbox" required class="mt-0.5 rounded border-slate-300 text-primary-600 focus:ring-primary-500 h-4 w-4 bg-slate-50" />
+                    <span class="text-xs text-slate-600 group-hover:text-slate-900 transition-colors">Tôi đồng ý với các Điều khoản bảo mật và Chính sách sử dụng của Nexus.</span>
+                </label>
+
+                <!-- Submit Button -->
+                <button type="submit" class="w-full py-3.5 px-4 bg-primary-600 hover:bg-primary-700 active:scale-[0.98] text-white font-semibold rounded-xl transition-all shadow-lg shadow-primary-600/20 flex items-center justify-center gap-2 hover:shadow-xl hover:shadow-primary-600/30">
+                    <span>Đăng Ký Tài Khoản</span>
+                    <i data-lucide="user-plus" class="w-4 h-4"></i>
+                </button>
+            </form>
+
+            <!-- Footer Login trigger -->
+            <p class="text-center text-sm text-slate-500">
+                Đã có tài khoản? 
+                <button onclick="switchView('loginView')" class="font-bold text-primary-600 hover:underline">Quay lại đăng nhập</button>
+            </p>
+        </div>
+
+        <!-- FORM 3: FORGOT PASSWORD VIEW -->
+        <div id="forgotView" class="space-y-6 hidden transition-all duration-300 transform translate-x-12 opacity-0">
+            <div class="space-y-2">
+                <h2 class="text-3xl font-extrabold tracking-tight text-slate-900">Khôi phục mật khẩu</h2>
+                <p class="text-slate-500 text-sm">Nhập email đăng ký của bạn. Chúng tôi sẽ gửi mã bảo mật khôi phục.</p>
+            </div>
+
+            <form id="forgotForm" class="space-y-4" onsubmit="handleForgot(event)">
+                <!-- Email field -->
+                <div class="space-y-1.5">
+                    <label class="text-xs font-semibold uppercase tracking-wider text-slate-500">Địa chỉ Email của bạn</label>
+                    <div class="relative flex items-center bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-3 transition-all input-focus-effect">
+                        <i data-lucide="mail" class="w-5 h-5 text-slate-400 mr-2.5"></i>
+                        <input type="email" id="forgotEmail" required placeholder="your-email@example.com" class="bg-transparent border-none outline-none w-full text-sm placeholder:text-slate-400 focus:ring-0 text-slate-900" />
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" class="w-full py-3.5 px-4 bg-primary-600 hover:bg-primary-700 active:scale-[0.98] text-white font-semibold rounded-xl transition-all shadow-lg shadow-primary-600/20 flex items-center justify-center gap-2 hover:shadow-xl hover:shadow-primary-600/30">
+                    <span>Gửi liên kết khôi phục</span>
+                    <i data-lucide="send" class="w-4 h-4"></i>
+                </button>
+            </form>
+
+            <!-- OTP Entry Step -->
+            <div id="otpStep" class="hidden space-y-4 border-t border-slate-200 pt-6">
+                <p class="text-xs font-semibold uppercase tracking-widest text-center text-primary-500">Bước 2: Xác thực mã OTP</p>
+                <p class="text-xs text-slate-500 text-center">Một mã OTP giả lập gồm 6 chữ số đã được hiển thị trên hệ thống thông báo của bạn.</p>
+                <div class="flex justify-center gap-2">
+                    <input type="text" maxlength="1" class="otp-input w-12 h-12 text-center text-lg font-bold border border-slate-200 rounded-xl bg-slate-50 text-slate-900 focus:ring-2 focus:ring-primary-500 focus:outline-none" />
+                    <input type="text" maxlength="1" class="otp-input w-12 h-12 text-center text-lg font-bold border border-slate-200 rounded-xl bg-slate-50 text-slate-900 focus:ring-2 focus:ring-primary-500 focus:outline-none" />
+                    <input type="text" maxlength="1" class="otp-input w-12 h-12 text-center text-lg font-bold border border-slate-200 rounded-xl bg-slate-50 text-slate-900 focus:ring-2 focus:ring-primary-500 focus:outline-none" />
+                    <input type="text" maxlength="1" class="otp-input w-12 h-12 text-center text-lg font-bold border border-slate-200 rounded-xl bg-slate-50 text-slate-900 focus:ring-2 focus:ring-primary-500 focus:outline-none" />
+                    <input type="text" maxlength="1" class="otp-input w-12 h-12 text-center text-lg font-bold border border-slate-200 rounded-xl bg-slate-50 text-slate-900 focus:ring-2 focus:ring-primary-500 focus:outline-none" />
+                    <input type="text" maxlength="1" class="otp-input w-12 h-12 text-center text-lg font-bold border border-slate-200 rounded-xl bg-slate-50 text-slate-900 focus:ring-2 focus:ring-primary-500 focus:outline-none" />
+                </div>
+                <button onclick="verifyOTP()" class="w-full py-3.5 px-4 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white font-semibold rounded-xl transition-all shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-2">
+                    <span>Xác nhận OTP</span>
+                    <i data-lucide="check-circle" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <!-- Back to Login button -->
+            <p class="text-center text-sm">
+                <button onclick="switchView('loginView')" class="font-bold text-slate-600 hover:underline inline-flex items-center gap-1.5 text-xs">
+                    <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+                    Quay lại đăng nhập
+                </button>
+            </p>
+        </div>
+
+        <!-- SUCCESS LANDING SCREEN -->
+        <div id="successView" class="space-y-8 hidden text-center transition-all duration-300 transform scale-95 opacity-0">
+            <div class="flex justify-center">
+                <div class="w-20 h-20 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-600 animate-bounce">
+                    <i data-lucide="party-popper" class="w-10 h-10"></i>
+                </div>
+            </div>
+            <div class="space-y-3">
+                <h2 class="text-3xl font-extrabold tracking-tight text-slate-900">Chúc Mừng Bạn!</h2>
+                <p class="text-slate-500 text-sm max-w-sm mx-auto">Bạn đã đăng nhập hệ thống Nexus thành công. Phiên hoạt động đang được khởi chạy bảo mật.</p>
+            </div>
+
+            <div class="bg-slate-50 border border-slate-100 p-4 rounded-2xl flex flex-col gap-2 max-w-sm mx-auto text-left">
+                <div class="flex justify-between items-center text-xs">
+                    <span class="text-slate-400">Tài khoản:</span>
+                    <span id="displayUserEmail" class="font-bold text-slate-700"></span>
+                </div>
+                <div class="flex justify-between items-center text-xs">
+                    <span class="text-slate-400">Trạng thái:</span>
+                    <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-semibold uppercase tracking-wider text-[10px]">Đã xác thực</span>
+                </div>
+            </div>
+
+            <button onclick="logout()" class="py-3 px-6 bg-rose-600 hover:bg-rose-700 text-white font-medium rounded-xl transition-all shadow-md shadow-rose-600/20 inline-flex items-center gap-2">
+                <i data-lucide="log-out" class="w-4 h-4"></i>
+                <span>Đăng xuất khỏi phiên</span>
+            </button>
+        </div>
+
+    </div>
+
+    <script>
+        // Themes Configuration (All beautiful, light-toned, non-black gradients)
+        const themes = [
+            {
+                name: "Lavender Breeze (Mặc định)",
+                bodyBg: "from-indigo-50/70 via-violet-50/50 to-pink-50/30",
+                blobs: ["bg-purple-200", "bg-blue-200", "bg-pink-200"],
+                panel: "from-indigo-600 via-purple-600 to-pink-500"
+            },
+            {
+                name: "Peach Mint (Hổ phách tươi)",
+                bodyBg: "from-amber-50/70 via-emerald-50/40 to-teal-50/30",
+                blobs: ["bg-amber-200", "bg-emerald-200", "bg-teal-200"],
+                panel: "from-emerald-500 via-teal-600 to-amber-500"
+            },
+            {
+                name: "Sky Sunset (Mặt trời lặn)",
+                bodyBg: "from-sky-50/70 via-rose-50/50 to-orange-50/30",
+                blobs: ["bg-sky-200", "bg-rose-200", "bg-orange-200"],
+                panel: "from-sky-500 via-indigo-600 to-rose-400"
+            }
+        ];
+
+        let currentThemeIndex = 0;
+
+        const body = document.body;
+        const themeToggleBtn = document.getElementById('themeToggle');
+        const brandZone = document.getElementById('brandZone');
+        const blob1 = document.getElementById('blob1');
+        const blob2 = document.getElementById('blob2');
+        const blob3 = document.getElementById('blob3');
+
+        themeToggleBtn.addEventListener('click', () => {
+            // Unset previous theme styles dynamically
+            const oldTheme = themes[currentThemeIndex];
+            
+            body.classList.remove(...oldTheme.bodyBg.split(' '));
+            brandZone.classList.remove(...oldTheme.panel.split(' '));
+            blob1.classList.remove(oldTheme.blobs[0]);
+            blob2.classList.remove(oldTheme.blobs[1]);
+            blob3.classList.remove(oldTheme.blobs[2]);
+
+            // Shift to next index
+            currentThemeIndex = (currentThemeIndex + 1) % themes.length;
+            const newTheme = themes[currentThemeIndex];
+
+            // Set new theme styles
+            body.classList.add(...newTheme.bodyBg.split(' '));
+            brandZone.classList.add(...newTheme.panel.split(' '));
+            blob1.classList.add(newTheme.blobs[0]);
+            blob2.classList.add(newTheme.blobs[1]);
+            blob3.classList.add(newTheme.blobs[2]);
+
+            showToast(`Chủ đề đổi thành: ${newTheme.name}`, 'info');
+        });
+
+        // Initialize Lucide Icons
+        lucide.createIcons();
+
+        // Eye icon logic for password toggling
+        function togglePassword(inputId, btn) {
+            const input = document.getElementById(inputId);
+            
+            if (input.type === 'password') {
+                input.type = 'text';
+                btn.innerHTML = `<i data-lucide="eye-off" class="w-5 h-5"></i>`;
+            } else {
+                input.type = 'password';
+                btn.innerHTML = `<i data-lucide="eye" class="w-5 h-5"></i>`;
+            }
+            lucide.createIcons();
+        }
+
+        // Dynamic testimonials / Quotes
+        const quotes = [
+            {
+                title: "Trải nghiệm không giới hạn",
+                desc: "Hệ thống phân quyền thông minh và bảo mật cấp cao giúp tối ưu hóa luồng làm việc của bạn."
+            },
+            {
+                title: "Giải pháp hiệu quả, tối ưu",
+                desc: "Toàn bộ dịch vụ vận hành mượt mà trên môi trường đám mây tốc độ cực cao, tương thích mọi loại thiết bị."
+            },
+            {
+                title: "Chăm sóc khách hàng 24/7",
+                desc: "Đội ngũ chuyên gia kỹ thuật chất lượng cao luôn túc trực và sẵn sàng giải đáp bất cứ thắc mắc nào."
+            }
+        ];
+        
+        let currentQuoteIndex = 0;
+        function switchQuote(index) {
+            const quoteContainer = document.getElementById('quoteContainer');
+            const dots = document.querySelectorAll('.quote-dot');
+            
+            // Out animation
+            quoteContainer.classList.add('opacity-0', 'translate-y-2');
+            
+            setTimeout(() => {
+                document.getElementById('quoteTitle').textContent = quotes[index].title;
+                document.getElementById('quoteDesc').textContent = quotes[index].desc;
+                
+                // Update active dots styling
+                dots.forEach((dot, dIdx) => {
+                    if (dIdx === index) {
+                        dot.classList.add('bg-white', 'w-6');
+                        dot.classList.remove('bg-white/40', 'w-2');
+                    } else {
+                        dot.classList.add('bg-white/40', 'w-2');
+                        dot.classList.remove('bg-white', 'w-6');
+                    }
+                });
+                
+                // In animation
+                quoteContainer.classList.remove('opacity-0', 'translate-y-2');
+                currentQuoteIndex = index;
+            }, 300);
+        }
+
+        // Automatic quote slider
+        setInterval(() => {
+            let nextIndex = (currentQuoteIndex + 1) % quotes.length;
+            switchQuote(nextIndex);
+        }, 6000);
+
+        // Toast notifications system (Custom and extremely responsive, no blockages)
+        function showToast(message, type = 'info', duration = 4000) {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            
+            const styles = {
+                success: {
+                    bg: 'bg-emerald-50/95',
+                    border: 'border-emerald-200',
+                    text: 'text-emerald-800',
+                    icon: 'check-circle',
+                    iconColor: 'text-emerald-500'
+                },
+                error: {
+                    bg: 'bg-rose-50/95',
+                    border: 'border-rose-200',
+                    text: 'text-rose-800',
+                    icon: 'alert-triangle',
+                    iconColor: 'text-rose-500'
+                },
+                info: {
+                    bg: 'bg-sky-50/95',
+                    border: 'border-sky-100',
+                    text: 'text-sky-800',
+                    icon: 'info',
+                    iconColor: 'text-sky-500'
+                }
+            };
+
+            const config = styles[type] || styles.info;
+            
+            toast.className = `flex items-center gap-3 px-4 py-3.5 rounded-2xl border ${config.bg} ${config.border} ${config.text} shadow-xl transform translate-y-2 opacity-0 transition-all duration-300 w-full`;
+            toast.innerHTML = `
+                <i data-lucide="${config.icon}" class="w-5 h-5 flex-shrink-0 ${config.iconColor}"></i>
+                <p class="text-xs font-semibold flex-grow leading-tight">${message}</p>
+                <button class="text-slate-400 hover:text-slate-600" onclick="this.parentElement.remove()">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            `;
+            
+            container.appendChild(toast);
+            lucide.createIcons();
+            
+            setTimeout(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            }, 10);
+            
+            setTimeout(() => {
+                toast.classList.add('opacity-0', '-translate-y-2');
+                setTimeout(() => {
+                    toast.remove();
+                }, 300);
+            }, duration);
+        }
+
+        // View Switcher logic (Login, Register, Forgot, Success)
+        function switchView(viewId) {
+            const views = ['loginView', 'registerView', 'forgotView', 'successView'];
+            
+            views.forEach(view => {
+                const el = document.getElementById(view);
+                if (view === viewId) {
+                    el.classList.remove('hidden');
+                    setTimeout(() => {
+                        el.classList.remove('translate-x-12', 'opacity-0', 'scale-95');
+                        el.classList.add('translate-x-0', 'opacity-100');
+                    }, 50);
+                } else {
+                    el.classList.add('hidden', 'translate-x-12', 'opacity-0');
+                }
+            });
+        }
+
+        // Handle Social log-ins
+        function handleSocial(platform) {
+            showToast(`Đang liên kết xác thực với tài khoản ${platform}...`, 'info');
+            
+            setTimeout(() => {
+                document.getElementById('displayUserEmail').textContent = `user.${platform.toLowerCase()}@nexus.me`;
+                switchView('successView');
+                showToast(`Đăng nhập thành công bằng ${platform}!`, 'success');
+            }, 1500);
+        }
+
+        // Handle Form Submissions
+        function handleLogin(event) {
+            event.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            const pass = document.getElementById('loginPassword').value;
+
+            showToast('Đang kiểm tra thông tin...', 'info');
+
+            setTimeout(() => {
+                if(pass.length < 6) {
+                    showToast('Mật khẩu của bạn không chính xác. Vui lòng kiểm tra lại.', 'error');
+                } else {
+                    document.getElementById('displayUserEmail').textContent = email;
+                    switchView('successView');
+                    showToast('Đăng nhập hệ thống thành công!', 'success');
+                }
+            }, 1200);
+        }
+
+        function handleRegister(event) {
+            event.preventDefault();
+            const email = document.getElementById('regEmail').value;
+            const name = document.getElementById('regName').value;
+            const pass = document.getElementById('regPassword').value;
+
+            if (pass.length < 8) {
+                showToast('Mật khẩu tối thiểu phải từ 8 ký tự!', 'error');
+                return;
+            }
+
+            showToast('Đang khởi tạo tài khoản...', 'info');
+
+            setTimeout(() => {
+                showToast(`Tạo thành công tài khoản cho ${name}!`, 'success');
+                document.getElementById('loginEmail').value = email;
+                switchView('loginView');
+            }, 1500);
+        }
+
+        let generatedOTP = "";
+        function handleForgot(event) {
+            event.preventDefault();
+            const email = document.getElementById('forgotEmail').value;
+            showToast('Đang tra cứu hệ thống...', 'info');
+
+            setTimeout(() => {
+                generatedOTP = Math.floor(100000 + Math.random() * 900000).toString();
+                showToast(`Mã OTP khôi phục đã gửi đến ${email}`, 'success');
+                
+                setTimeout(() => {
+                    showToast(`[Mô phỏng Email] Mã OTP khôi phục của bạn là: ${generatedOTP}`, 'info', 10000);
+                }, 1000);
+
+                document.getElementById('otpStep').classList.remove('hidden');
+            }, 1500);
+        }
+
+        // OTP Input handler
+        const otpInputs = document.querySelectorAll('.otp-input');
+        otpInputs.forEach((input, index) => {
+            input.addEventListener('keyup', (e) => {
+                if (e.target.value.length === 1 && index < otpInputs.length - 1) {
+                    otpInputs[index + 1].focus();
+                }
+                if (e.key === 'Backspace' && index > 0) {
+                    otpInputs[index - 1].focus();
+                }
+            });
+        });
+
+        function verifyOTP() {
+            let userOTP = "";
+            otpInputs.forEach(input => userOTP += input.value);
+
+            if (userOTP === generatedOTP) {
+                showToast('Xác thực OTP thành công!', 'success');
+                setTimeout(() => {
+                    showToast('Mật khẩu của bạn đã được reset về mặc định.', 'success');
+                    document.getElementById('otpStep').classList.add('hidden');
+                    otpInputs.forEach(input => input.value = "");
+                    switchView('loginView');
+                }, 1200);
+            } else {
+                showToast('Mã OTP không đúng hoặc đã hết hạn!', 'error');
+            }
+        }
+
+        function logout() {
+            showToast('Đang thoát phiên đăng nhập...', 'info');
+            setTimeout(() => {
+                switchView('loginView');
+                showToast('Đã đăng xuất tài khoản an toàn.', 'info');
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
